@@ -1,3 +1,5 @@
+import json
+import sys
 from itertools import count
 
 class Contact:
@@ -27,4 +29,20 @@ class Contact:
         )
 
 if __name__ == '__main__':
-    pass
+    contact_test = [Contact(), Contact()]
+    #buffer = "\n".join(json.dumps(con.__dict__, indent=4) for con in contact_test)
+    #print(buffer)
+    #for contact in contact_test:
+    #    buffer += json.dumps(contact.__dict__, indent=3)
+    #print(buffer)
+    #with open("contacts_database.json", "w") as contacts_file:
+        #for contact in contact_test:
+        #    json.dump(contact.__dict__, contacts_file)
+        #contacts_file.write(str('{\n"contacts":[\n' + json.dumps((con.__dict__ for con in contact_test), indent=4) + "\n]\n}"))
+        #contacts_buffer = []
+        #with open("contacts_database.json", "r") as contacts_file:
+        #    contacts_buffer.append(
+        #      json.loads(contacts_file.read())
+        #    )
+        #print(contacts_buffer)
+
