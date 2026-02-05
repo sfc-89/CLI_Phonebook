@@ -56,25 +56,29 @@ class Interface:
         if not command in self.AVAILABLE_COMMANDS:
             raise NoCommandFound('Invalid command')
         result = getattr(self, command)
+
         return result(*args)
 
     def add(self, *args):
         """Add a new contact to the contact_database and buffer"""
         self._buffer_contacts.append(con_api.Contact(*args))
         self._data.write_data(self._buffer_contacts)
-        print(f"\nNew contact '{self._buffer_contacts[-1].name}' added with id '{self._buffer_contacts[-1]._id}'.")
+
+        return f"\nNew contact '{self._buffer_contacts[-1].name}' added with id '{self._buffer_contacts[-1]._id}'."
 
     def search(self, key, search_item=None) -> object:
         if not key in self.SEARCH_KEYS:
             raise InvalidParams('\nInvalid search key, type help to see available commands')
-        print("\nFound: ")
+        result = "\nFound: "
         for contact in self._buffer_contacts:
-            if key == "id" and contact._id == search_item:
-                print(contact)
+            if key == "id" and str(contact._id) == search_item:
+                result += str(contact)
             elif key == "name" and search_item in contact.name:
-                print(contact)
+                result += str(contact)
             elif key == "phone_number" and search_item in contact.phone_number:
-                print(contact)
+                result += str(contact)
+
+        return result
 
     def delete(self, contact_id):
         """Deletes contact by its _id"""
@@ -83,25 +87,26 @@ class Interface:
                 self._buffer_contacts.remove(contact)
                 del contact
                 self._data.write_data(self._buffer_contacts)
-                print(f"Contact with '{contact_id}' deleted.")
-                return None
+                return f"Contact with '{contact_id}' deleted."
+
         raise NoContactFound("\nContact not found")
 
     def update(self, id, new_name=None, new_phone_number=None):
         """Updates contact data by _id"""
         for contact in self._buffer_contacts:
-            if contact._id == id:
+            if str(contact._id) == id:
                 contact.name = new_name
                 contact.phone_number = new_phone_number
-                print(f"Contact with id '{id}' updated.")
-                return None
+                return f"Contact with id '{id}' updated."
+
         raise NoContactFound("\nContact not found")
 
     def show(self):
         """Returns all contacts that currently in buffer"""
-        print(f"There is {con_api.Contact.get_number_of_contacts()} contacts: \n")
+        result = f"There is {con_api.Contact.get_number_of_contacts()} contacts: \n"
         for contact in self._buffer_contacts:
-            print(contact)
+            result += str(contact) + "\n"
+        return result
 
     def erase(self):
         """Delete all contacts from database and buffer
@@ -109,13 +114,14 @@ class Interface:
         self._data.delete_data()
         self._buffer_contacts.clear()
         con_api.Contact._set_id_to_0()
-        print("\nAll contacts erased!")
 
-    def exit(self):
+        return "\nAll contacts erased!"
+
+    def exit(self) -> None:
         exit()
 
     def help(self):
-        print( """
+        result =  ("""
         
         List of available commands:
         add *contact_name *contact_number - adds a contact with id, name and phone number to the phonebook;
@@ -131,6 +137,8 @@ class Interface:
         exit - exit application.
         help - show this help message.
         """)
+
+        return result
 
 if __name__ == '__main__':
     pass
