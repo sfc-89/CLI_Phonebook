@@ -1,5 +1,7 @@
-import contacts as api
+import contacts as con_api
+import phonebook as phon_api
 import json
+
 class NoContactFound(Exception):
     pass
 
@@ -16,37 +18,43 @@ class Interface:
     )
 
     _buffer_contacts = []
+    _data = phon_api.Phonebook(filepath="contacts_database.json")
 
     def __init__(self):
         pass
 
-    @staticmethod
-    def execute(command, *args):
-        if not command in Interface.AVAILABLE_COMMANDS:
+    def get_data(self):
+        return self._data.get_data()
+
+    def _load_data_from_database(self):
+        pass
+
+    def execute(self, command, *args):
+        if not command in self.AVAILABLE_COMMANDS:
             raise NoContactFound('Invalid command')
-        result = getattr(Interface, command)
+        result = getattr(self, command)
         return result(*args)
 
 
-    @staticmethod
-    def add():
-        pass
+    def add(self, *args):
+        self._buffer_contacts.append(con_api.Contact(*args))
+        self._data.write_data(self._buffer_contacts)
+        print(con_api.Contact.get_number_of_contacts())
 
     @staticmethod
     def search():
         pass
 
-    @staticmethod
-    def delete():
-        pass
+    def delete(self):
+        self._data.delete_data()
 
     @staticmethod
     def update():
         pass
 
-    @staticmethod
-    def show():
-        pass
+    def show(self):
+        for con in self._buffer_contacts:
+            print(con)
 
     @staticmethod
     def erase():
@@ -76,4 +84,16 @@ class Interface:
 
 if __name__ == '__main__':
     pass
+    #ui = Interface()
+    #ui.execute('add', 'contact_name', 'contact_number')
+    #ui.execute('add', 'contact_name', 'contact_number')
+    #ui.execute('add', 'contact_name', 'contact_number')
+    #ui.execute('show')
+    #data = ui.get_data()
+    #for contact in data["contacts"]:
+    #    if contact["_id"] == 0:
+    #        print(contact)
+    #ui.execute('erase')
+    #ui.execute('show')
+    #for contact in ui.get_data()["contacts"]:
 
