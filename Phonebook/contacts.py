@@ -1,5 +1,4 @@
-import json
-import sys
+
 from itertools import count
 
 class Contact:
@@ -14,35 +13,33 @@ class Contact:
 
     @classmethod
     def _count_contacts(cls):
+        """Just counts the total number of created contacts"""
         cls._number_of_contacts+=1
+
+    @classmethod
+    def _set_id_to_0(cls):
+        """Sets the _id attribute to 0"""
+        cls._id = count(0)
 
     @staticmethod
     def get_number_of_contacts():
+        "Returns the total number of created contacts"
         return Contact._number_of_contacts
 
     def get_id(self):
+        """Returns the _id attribute"""
         return self._id
 
     def __str__(self):
         return(
-            f"{self.get_id()}, {self.name}, {self.phone_number}"
+            f"ID: {self.get_id()}, NAME: {self.name}, PHONE NUMBER: {self.phone_number}"
         )
 
+    def __del__(self):
+        Contact._number_of_contacts -= 1
+
 if __name__ == '__main__':
-    contact_test = [Contact(), Contact()]
-    #buffer = "\n".join(json.dumps(con.__dict__, indent=4) for con in contact_test)
-    #print(buffer)
-    #for contact in contact_test:
-    #    buffer += json.dumps(contact.__dict__, indent=3)
-    #print(buffer)
-    #with open("contacts_database.json", "w") as contacts_file:
-        #for contact in contact_test:
-        #    json.dump(contact.__dict__, contacts_file)
-        #contacts_file.write(str('{\n"contacts":[\n' + json.dumps((con.__dict__ for con in contact_test), indent=4) + "\n]\n}"))
-        #contacts_buffer = []
-        #with open("contacts_database.json", "r") as contacts_file:
-        #    contacts_buffer.append(
-        #      json.loads(contacts_file.read())
-        #    )
-        #print(contacts_buffer)
+    pass
+    #contact_test = [Contact(), Contact()]
+
 
