@@ -9,7 +9,7 @@ def cli_run():
         user_input = input("\nEnter command: ")
         user_command = user_input.split()
         try:
-            ui.execute(*user_command)
+            print(ui.execute(*user_command))
         except (NoContactFound, InvalidParams, NoCommandFound) as e:
             print(f"{e}")
 
