@@ -1,6 +1,13 @@
+from json import JSONDecodeError
+
 import contacts as con_api
 import phonebook as phon_api
-import json
+
+class NoCommandFound(Exception):
+    pass
+
+class InvalidParams(Exception):
+    pass
 
 class NoContactFound(Exception):
     pass
@@ -17,62 +24,105 @@ class Interface:
         'help'
     )
 
+    SEARCH_KEYS = (
+        'name',
+        'phone_number',
+        'id'
+    )
+
     _buffer_contacts = []
     _data = phon_api.Phonebook(filepath="contacts_database.json")
 
     def __init__(self):
-        pass
+        try:
+            self._construct_contacts_from_database()
+        except JSONDecodeError:
+            print("\nYour phonebook is empty, time to add some contacts!")
 
-    def get_data(self):
-        return self._data.get_data()
+    def _construct_contacts_from_database(self) -> None:
+        """Appends constructed 'Contact' object to _buffer_contacts by data, got from contacts_database.json"""
+        buffer_json = self._data.get_data()
+        for contact in buffer_json["contacts"]:
+            self._buffer_contacts.append(
+                con_api.Contact(
+                    name=contact["name"],
+                    phone_number=contact["phone_number"]
+                )
+            )
 
-    def _load_data_from_database(self):
-        pass
-
-    def execute(self, command, *args):
+    def execute(self, command, *args) -> object:
+        """Executes a user commands with user args,
+        if command doesn't exist - raises NoContactFound exception"""
         if not command in self.AVAILABLE_COMMANDS:
-            raise NoContactFound('Invalid command')
+            raise NoCommandFound('Invalid command')
         result = getattr(self, command)
         return result(*args)
 
-
     def add(self, *args):
+        """Add a new contact to the contact_database and buffer"""
         self._buffer_contacts.append(con_api.Contact(*args))
         self._data.write_data(self._buffer_contacts)
-        print(con_api.Contact.get_number_of_contacts())
+        print(f"\nNew contact '{self._buffer_contacts[-1].name}' added with id '{self._buffer_contacts[-1]._id}'.")
 
-    @staticmethod
-    def search():
-        pass
+    def search(self, key, search_item=None) -> object:
+        if not key in self.SEARCH_KEYS:
+            raise InvalidParams('\nInvalid search key, type help to see available commands')
+        print("\nFound: ")
+        for contact in self._buffer_contacts:
+            if key == "id" and contact._id == search_item:
+                print(contact)
+            elif key == "name" and search_item in contact.name:
+                print(contact)
+            elif key == "phone_number" and search_item in contact.phone_number:
+                print(contact)
 
-    def delete(self):
-        self._data.delete_data()
+    def delete(self, contact_id):
+        """Deletes contact by its _id"""
+        for contact in self._buffer_contacts:
+            if contact_id == str(contact._id):
+                self._buffer_contacts.remove(contact)
+                del contact
+                self._data.write_data(self._buffer_contacts)
+                print(f"Contact with '{contact_id}' deleted.")
+                return None
+        raise NoContactFound("\nContact not found")
 
-    @staticmethod
-    def update():
-        pass
+    def update(self, id, new_name=None, new_phone_number=None):
+        """Updates contact data by _id"""
+        for contact in self._buffer_contacts:
+            if contact._id == id:
+                contact.name = new_name
+                contact.phone_number = new_phone_number
+                print(f"Contact with id '{id}' updated.")
+                return None
+        raise NoContactFound("\nContact not found")
 
     def show(self):
-        for con in self._buffer_contacts:
-            print(con)
+        """Returns all contacts that currently in buffer"""
+        print(f"There is {con_api.Contact.get_number_of_contacts()} contacts: \n")
+        for contact in self._buffer_contacts:
+            print(contact)
 
-    @staticmethod
-    def erase():
-        pass
+    def erase(self):
+        """Delete all contacts from database and buffer
+        sets Contact._id to 0"""
+        self._data.delete_data()
+        self._buffer_contacts.clear()
+        con_api.Contact._set_id_to_0()
+        print("\nAll contacts erased!")
 
-    @staticmethod
-    def exit():
-        pass
+    def exit(self):
+        exit()
 
-    @staticmethod
-    def help():
-        return """
+    def help(self):
+        print( """
+        
         List of available commands:
         add *contact_name *contact_number - adds a contact with id, name and phone number to the phonebook;
             add *contact_name - adds a contact with id, name and empty phone number to the phonebook;
             add - adds a empty contact with id.
         search *key(id or name or number) *value - search for a specific contact by key and value;
-            by default if *value is None.
+            by default *value is None.
         delete *id  - delete a contact from the phonebook by id.
         update *id *new_contact_name *new_contact_number - update a specific contact by id and gives it a new name
             and phone; if *new_contact_number* or *new_contact_name* is empty, their values in None by default.
@@ -80,20 +130,8 @@ class Interface:
         erase - erase all phonebook.
         exit - exit application.
         help - show this help message.
-        """
+        """)
 
 if __name__ == '__main__':
     pass
-    #ui = Interface()
-    #ui.execute('add', 'contact_name', 'contact_number')
-    #ui.execute('add', 'contact_name', 'contact_number')
-    #ui.execute('add', 'contact_name', 'contact_number')
-    #ui.execute('show')
-    #data = ui.get_data()
-    #for contact in data["contacts"]:
-    #    if contact["_id"] == 0:
-    #        print(contact)
-    #ui.execute('erase')
-    #ui.execute('show')
-    #for contact in ui.get_data()["contacts"]:
 
