@@ -1,0 +1,18 @@
+{
+"contacts":
+[{
+    "_id": 0,
+    "name": "TestContact",
+    "phone_number": "12881322"
+},
+{
+    "_id": 1,
+    "name": "TestContact2",
+    "phone_number": "099653242"
+},
+{
+    "_id": 2,
+    "name": "TestContact3",
+    "phone_number": null
+}]
+}
