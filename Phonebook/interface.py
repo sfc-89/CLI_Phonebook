@@ -81,16 +81,18 @@ class Interface:
     def search(self, key, search_item=None) -> object:
         if not key in self.SEARCH_KEYS:
             raise InvalidParams('\nInvalid search key, type help to see available commands')
-        result = "\nFound: "
+        result = ""
         for contact in self._buffer_contacts:
             if key == "id" and str(contact._id) == search_item:
-                result += str(contact)
-            elif key == "name" and search_item in contact.name:
-                result += str(contact)
-            elif key == "phone_number" and search_item in contact.phone_number:
-                result += str(contact)
-
-        return result
+                result += f"{str(contact)}\n"
+            elif key == "name" and contact.name and search_item in contact.name:
+                result += f"{str(contact)}\n"
+            elif key == "phone_number" and contact.phone_number and search_item in contact.phone_number:
+                result += f"{str(contact)}\n"
+        if result:
+            return f"Found: \n{result}"
+        else:
+            raise NoContactFound('\nNo contacts found')
 
     def delete(self, contact_id):
         """Deletes contact by its _id"""
