@@ -4,7 +4,7 @@ import os
 
 from Phonebook.contacts import Contact
 from Phonebook.phonebook import Phonebook
-from Phonebook.interface import Interface
+from Phonebook.interface import Interface, NoContactFound, InvalidParams, NoCommandFound
 
 
 class TestContact(unittest.TestCase):
@@ -102,6 +102,18 @@ class TestInterface(unittest.TestCase):
         result = self.interface.erase()
         self.assertIn("erased", result)
         self.assertEqual(len(self.interface._buffer_contacts), 0)
+
+    def test_invalid_command(self):
+        with self.assertRaises(NoCommandFound):
+            self.interface.execute("unknown")
+
+    def test_search_not_found(self):
+        with self.assertRaises(NoContactFound):
+            self.interface.search("name", "Nobody")
+
+    def test_invalid_params(self):
+        with self.assertRaises(InvalidParams):
+            self.interface.add("Dave", "777", "8")
 
 
 if __name__ == "__main__":
