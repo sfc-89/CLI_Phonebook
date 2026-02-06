@@ -10,7 +10,9 @@ git clone https://github.com/sfc-89/CLI_Phonebook.git
 ``` 
 
 ## Usage
-
+```commandline
+python cli_run.py
+```
 Just type one of available command in CLI. \
 To see what commands available, type a `help` command:
 
