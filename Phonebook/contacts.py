@@ -3,10 +3,14 @@ from itertools import count
 
 class Contact:
     _number_of_contacts=0
-    _id = count(0)
+    _id_counter = count(0)
 
-    def __init__(self, name=None, phone_number=None):
-        self._id = next(self._id)
+    def __init__(self, name=None, phone_number=None, id=None):
+        if not id is None:
+            self._id = int(id)
+            #Contact._id_сounter = count(id + 1)
+        else:
+            self._id = next(Contact._id_counter)
         self.name = name
         self.phone_number = phone_number
         self._count_contacts()
@@ -17,14 +21,14 @@ class Contact:
         cls._number_of_contacts+=1
 
     @classmethod
-    def _set_id_to_0(cls):
-        """Sets the _id attribute to 0"""
-        cls._id = count(0)
+    def _set_id_to_1(cls):
+        """Sets the _id attribute to 1"""
+        cls._id_counter = count(1)
 
-    @staticmethod
-    def get_number_of_contacts():
+    @classmethod
+    def get_number_of_contacts(cls):
         "Returns the total number of created contacts"
-        return Contact._number_of_contacts
+        return cls._number_of_contacts
 
     def get_id(self):
         """Returns the _id attribute"""
@@ -38,8 +42,8 @@ class Contact:
     def __del__(self):
         Contact._number_of_contacts -= 1
 
+
 if __name__ == '__main__':
     pass
-    #contact_test = [Contact(), Contact()]
 
 
