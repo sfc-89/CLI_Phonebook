@@ -27,7 +27,7 @@ class Contact:
 
     @classmethod
     def get_number_of_contacts(cls):
-        "Returns the total number of created contacts"
+        """Returns the total number of created contacts"""
         return cls._number_of_contacts
 
     def get_id(self):
